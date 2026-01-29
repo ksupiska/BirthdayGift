@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zalando+Sans+Expanded:ital,wght@0,200..900;1,200..900&display=swap" rel="stylesheet">
+
+<style>
+* {
+margin: 0;
+padding: 0;
+box-sizing: border-box;
+}
+
+body {
+font-family: "Zalando Sans Expanded", sans-serif;
+font-optical-sizing: auto;
+font-weight: <weight>;
+font-style: normal;
+background: #0f172a;
+min-height: 100vh;
+color: #f8fafc;
+overflow-x: hidden;
+cursor: pointer;
+}
+
+/* Начальный экран */
+.start-screen {
+position: fixed;
+top: 0;
+left: 0;
+width: 100%;
+height: 100%;
+display: flex;
+flex-direction: column;
+justify-content: center;
+align-items: center;
+background: #0f172a;
+z-index: 1000;
+transition: opacity 0.8s ease;
+padding: 2rem;
+}
+
+.start-screen.hidden {
+opacity: 0;
+pointer-events: none;
+}
+
+.start-title {
+font-size: 2.8rem;
+font-weight: 300;
+color: #e2e8f0;
+margin-bottom: 1.5rem;
+letter-spacing: -0.5px;
+text-align: center;
+}
+
+.start-subtitle {
+font-size: 1rem;
+color: #94a3b8;
+margin-bottom: 2.5rem;
+text-align: center;
+line-height: 1.5;
+max-width: 400px;
+font-weight: 300;
+}
+
+.start-button {
+padding: 1rem 2.5rem;
+font-size: 1rem;
+font-weight: 400;
+color: #0f172a;
+background: #e2e8f0;
+border: none;
+border-radius: 40px;
+cursor: pointer;
+transition: all 0.3s ease;
+letter-spacing: 1px;
+}
+
+.start-button:hover {
+background: #f8fafc;
+transform: translateY(-1px);
+}
+
+/* Шарик */
+.balloon-container {
+position: fixed;
+bottom: -300px;
+left: 50%;
+transform: translateX(-50%);
+z-index: 900;
+opacity: 0;
+transition: opacity 0.5s ease;
+}
+
+.balloon-container.visible {
+opacity: 1;
+}
+
+.balloon {
+width: 120px;
+height: 140px;
+background: radial-gradient(circle at 30% 30%, #475569, #1e293b);
+border-radius: 50%;
+cursor: pointer;
+position: relative;
+transition: transform 0.3s ease;
+border: 1px solid rgba(255, 255, 255, 0.1);
+display: flex;
+align-items: center;
+justify-content: center;
+}
+
+.balloon:hover {
+transform: scale(1.05);
+}
+
+.balloon:hover::after {
+content: 'Pop me';
+position: absolute;
+top: 50%;
+left: 50%;
+transform: translate(-50%, -50%);
+color: rgba(255, 255, 255, 0.8);
+font-size: 0.9rem;
+font-weight: 300;
+letter-spacing: 1px;
+z-index: 2;
+}
+
+.balloon-string {
+position: absolute;
+top: 100%;
+left: 50%;
+transform: translateX(-50%);
+width: 1px;
+height: 80px;
+background: linear-gradient(to bottom, rgba(255,255,255,0.3), transparent);
+transform-origin: top center;
+}
+
+/* Главное поздравление */
+.main-message { 
+  position: fixed;
+  top: 50%; 
+  left: 50%; 
+  transform: translate(-50%, -50%); 
+  z-index: 800; 
+  text-align: center; 
+  opacity: 0;
+  pointer-events: none; 
+  width: 90%; 
+  max-width: 600px; 
+  padding: 2rem; 
+  transition: all 0.8s ease;
+}
+
+.main-message.visible {
+opacity: 1;
+pointer-events: auto;
+}
+
+.main-message.fading {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.9);
+}
+
+.birthday-text {
+  font-size: 4rem; /* Увеличили размер */
+  font-weight: 300;
+  color: #e2e8f0;
+  margin-bottom: 1.5rem;
+  letter-spacing: -1px;
+  line-height: 1.2;
+  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+  animation: textReveal 1.5s ease-out, textGlow 3s ease-in-out infinite 1.5s;
+}
+
+.name-text {
+  font-size: 1.8rem; /* Увеличили размер */
+  color: #94a3b8;
+  font-weight: 300;
+  letter-spacing: 3px;
+  margin-top: 1rem;
+  animation: textReveal 1.5s ease-out 0.3s both;
+}
+
+/* Плавный переход между этапами */
+.main-message.fading + .wishes-container {
+  opacity: 0;
+}
+
+.main-message.fading + .wishes-container.visible {
+  opacity: 1;
+}
+
+/* Последовательные пожелания */
+.wishes-sequential {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 700;
+  opacity: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background: linear-gradient(135deg, 
+    rgba(15, 23, 42, 0.97) 0%,
+    rgba(15, 23, 42, 0.9) 100%
+  );
+}
+
+.wishes-sequential.visible {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.wish-message {
+  position: fixed;
+  max-width: 500px;
+  padding: 2rem;
+  border-radius: 20px;
+  font-size: 1.4rem;
+  font-weight: 300;
+  line-height: 1.5;
+  text-align: center;
+  color: #e2e8f0;
+  background: rgba(15, 23, 42, 0.85);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 
+    0 15px 35px rgba(0, 0, 0, 0.4),
+    0 0 0 1px rgba(255, 255, 255, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  opacity: 0;
+  transform: translateY(30px) scale(0.95);
+  transition: all 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+  z-index: 800;
+  cursor: default;
+  pointer-events: none;
+}
+
+.wish-message.visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.wish-message.fading-out {
+  opacity: 0;
+  transform: translateY(-30px) scale(0.95);
+}
+
+/* Разные стили для типов пожеланий */
+.wish-highlight {
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid rgba(96, 165, 250, 0.4);
+  box-shadow: 
+    0 20px 40px rgba(0, 0, 0, 0.5),
+    0 0 40px rgba(96, 165, 250, 0.2),
+    inset 0 0 20px rgba(96, 165, 250, 0.1);
+}
+
+.wish-quote {
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid rgba(52, 211, 153, 0.4);
+  box-shadow: 
+    0 20px 40px rgba(0, 0, 0, 0.5),
+    0 0 40px rgba(52, 211, 153, 0.2),
+    inset 0 0 20px rgba(52, 211, 153, 0.1);
+}
+
+.wish-quote::before {
+  content: '"';
+  position: absolute;
+  top: 0.5rem;
+  left: 1rem;
+  font-size: 3rem;
+  color: var(--accent-color, #34d399);
+  opacity: 0.3;
+  font-family: serif;
+}
+
+.wish-poetic {
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid rgba(167, 139, 250, 0.4);
+  box-shadow: 
+    0 20px 40px rgba(0, 0, 0, 0.5),
+    0 0 40px rgba(167, 139, 250, 0.2),
+    inset 0 0 20px rgba(167, 139, 250, 0.1);
+}
+
+.wish-elegant {
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid rgba(244, 114, 182, 0.4);
+  box-shadow: 
+    0 20px 40px rgba(0, 0, 0, 0.5),
+    0 0 40px rgba(244, 114, 182, 0.2),
+    inset 0 0 20px rgba(244, 114, 182, 0.1);
+}
+
+/* Финальное сообщение */
+.final-message {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  opacity: 0;
+  z-index: 900;
+  transition: all 1s ease;
+}
+
+.final-message.visible {
+  opacity: 1;
+}
+
+.final-text {
+  font-size: 1.8rem;
+  color: #94a3b8;
+  margin-bottom: 1rem;
+  font-weight: 300;
+  letter-spacing: 2px;
+}
+
+.final-signature {
+  font-size: 3.5rem;
+  color: #e2e8f0;
+  font-weight: 300;
+  letter-spacing: -0.5px;
+  text-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+}
+
+/* Конфетти */
+.confetti {
+position: fixed;
+pointer-events: none;
+z-index: 1;
+border-radius: 2px;
+}
+
+/* Анимации */
+
+@keyframes wishAppear {
+  0% {
+    opacity: 0;
+    transform: translateY(30px) scale(0.95);
+    filter: blur(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes wishDisappear {
+  0% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-30px) scale(0.95);
+  }
+}
+@keyframes floatUp {
+0% {
+bottom: -300px;
+}
+100% {
+bottom: 50%;
+transform: translate(-50%, 50%);
+}
+}
+
+@keyframes balloonPop {
+0% {
+transform: scale(1);
+opacity: 1;
+}
+20% {
+transform: scale(1.2);
+}
+100% {
+transform: scale(0);
+opacity: 0;
+}
+}
+
+@keyframes stringFall {
+0% {
+height: 80px;
+}
+100% {
+height: 0;
+opacity: 0;
+}
+}
+
+@keyframes confettiFall {
+0% {
+transform: translateY(0) rotate(0deg);
+opacity: 1;
+}
+70% {
+opacity: 1;
+}
+100% {
+transform: translateY(100vh) rotate(360deg);
+opacity: 0;
+}
+}
+
+@keyframes confettiExplosion {
+0% {
+transform: translate(0, 0) scale(1) rotate(0deg);
+opacity: 1;
+}
+100% {
+transform: translate(var(--tx), var(--ty)) scale(0) rotate(360deg);
+opacity: 0;
+}
+}
+
+/* Анимация для следов от курсора */
+@keyframes trailConfetti {
+  0% {
+    transform: translate(0, 0) scale(1) rotate(0deg);
+    opacity: 1;
+  }
+  70% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translate(var(--tx), var(--ty)) scale(0) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+/* Специальный стиль для конфетти следов */
+.trail-confetti {
+  z-index: 600;
+  will-change: transform, opacity;
+}
+
+/* Можно добавить эффект свечения для конфетти следов */
+.trail-confetti {
+  filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.3));
+}
+/* Анимация с эффектом гравитации */
+@keyframes trailConfettiWithGravity {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+    opacity: 1;
+  }
+  30% {
+    opacity: 1;
+    transform: translate(calc(var(--tx) * 0.3), calc(var(--ty) * 0.3)) rotate(120deg);
+  }
+  70% {
+    opacity: 0.7;
+  }
+  100% {
+    transform: translate(var(--tx), calc(var(--ty) + 100px)) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+@keyframes finalConfettiRise {
+  0% {
+    transform: translateY(0) rotate(0deg);
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(var(--rise-height)) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+.final-confetti {
+  z-index: 850;
+}
+
+@keyframes subtleFloat {
+0%, 100% {
+transform: translateY(0);
+}
+50% {
+transform: translateY(-10px);
+}
+}
+
+@keyframes fadeInUp {
+from {
+opacity: 0;
+transform: translateY(20px);
+}
+to {
+opacity: 1;
+transform: translateY(0);
+}
+}
+
+/* Новая анимация для красивого появления текста */
+@keyframes textReveal {
+  0% {
+    opacity: 0;
+    transform: translateY(30px) scale(0.95);
+    filter: blur(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes textGlow {
+  0%, 100% {
+    text-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+  }
+  50% {
+    text-shadow: 0 4px 30px rgba(148, 163, 184, 0.2);
+  }
+}
+/* Анимация свечения */
+@keyframes gentlePulse {
+  0%, 100% {
+    box-shadow: 
+      0 20px 40px rgba(0, 0, 0, 0.5),
+      0 0 20px var(--glow-color, #60a5fa, 0.1),
+      inset 0 0 15px var(--glow-color, #60a5fa, 0.05),
+      0 0 0 1px rgba(255, 255, 255, 0.05);
+  }
+  50% {
+    box-shadow: 
+      0 20px 40px rgba(0, 0, 0, 0.5),
+      0 0 40px var(--glow-color, #60a5fa, 0.25),
+      inset 0 0 25px var(--glow-color, #60a5fa, 0.15),
+      0 0 0 1px rgba(255, 255, 255, 0.05);
+    transform: scale(1.02);
+  }
+}
+@keyframes glowRotate {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+
+
+/* Примените анимацию к тексту */
+.birthday-text {
+  animation: textReveal 1.5s ease-out, textGlow 3s ease-in-out infinite 1.5s;
+}
+
+.name-text {
+  animation: textReveal 1.5s ease-out 0.3s both;
+}
+
+/* Футер */
+.footer {
+position: fixed;
+bottom: 1.5rem;
+left: 0;
+width: 100%;
+text-align: center;
+color: #64748b;
+font-size: 0.8rem;
+z-index: 100;
+opacity: 0.5;
+font-weight: 300;
+letter-spacing: 1px;
+}
+
+/* Волны на фоне */
+.wave {
+position: fixed;
+bottom: 0;
+left: 0;
+width: 100%;
+height: 100px;
+background: linear-gradient(transparent, rgba(30, 41, 59, 0.3));
+z-index: 0;
+}
+</style>
+</head>
+<body>
+<!-- Начальный экран -->
+<div class="start-screen">
+<h1 class="start-title">A Special Day</h1>
+<p class="start-subtitle">A quiet celebration awaits. Begin when you're ready.</p>
+<button class="start-button">BEGIN</button>
+</div>
+
+<!-- Фоновые элементы -->
+<div class="wave"></div>
+
+<!-- Шарик -->
+<div class="balloon-container">
+<div class="balloon"></div>
+<div class="balloon-string"></div>
+</div>
+
+<!-- Главное поздравление -->
+<div class="main-message">
+<h1 class="birthday-text">Happy Birthday</h1>
+<div class="name-text">TO SOMEONE SPECIAL</div>
+</div>
+
+<!-- Пожелания (последовательно) -->
+<div class="wishes-sequential">
+  <!-- Пожелания будут добавляться сюда динамически -->
+</div>
+
+<!-- Футер -->
+<div class="footer">
+To my person. Thank you for being my rock in stormy seas and my sunshine on cloudy days.
+<p>• with warmth • 2026</p>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const startScreen = document.querySelector('.start-screen');
+  const startButton = document.querySelector('.start-button');
+  const balloonContainer = document.querySelector('.balloon-container');
+  const balloon = document.querySelector('.balloon');
+  const balloonString = document.querySelector('.balloon-string');
+  const mainMessage = document.querySelector('.main-message');
+  const body = document.body;
+
+  let balloonActive = false;
+  let balloonPopped = false;
+  let confettiInterval;
+  let currentWishIndex = 0;
+  let wishTimeout = null;
+  let wishes = [];
+
+  // Красивые развернутые пожелания
+  const wishData = [
+    { 
+      text: "May your day be filled with happiness and your year with endless joy!", 
+      type: 'highlight' 
+    },
+    { 
+      text: "Friends are like stars — you don't always see them, but you know they're always there. Shine bright every day!", 
+      type: 'quote' 
+    },
+    { 
+      text: "Every moment shared with you becomes a precious memory. Here's to creating many more!", 
+      type: 'poetic' 
+    },
+    { 
+      text: "May success follow you in every endeavor and dreams turn into reality!", 
+      type: 'highlight' 
+    },
+    { 
+      text: "May you continue to grow in wisdom, strength, and grace with each passing year.", 
+      type: 'elegant' 
+    },
+    { 
+      text: "Wishing you clarity of mind, peace in your heart, and lightness in your soul.", 
+      type: 'poetic' 
+    },
+    { 
+      text: "May you find strength in challenges and courage in every new beginning.", 
+      type: 'highlight' 
+    },
+    { 
+      text: "Wisdom to know what matters, courage to pursue it, and joy of starting out.", 
+      type: 'quote' 
+    },
+    { 
+      text: "May your life always find perfect balance between dreams and reality.", 
+      type: 'elegant' 
+    },
+    { 
+      text: "May love surround you today and always, warming your heart in every season.", 
+      type: 'highlight' 
+    }
+  ];
+
+  // Цвета для конфетти
+  const confettiColors = [
+    '#818cf8', '#60a5fa', '#38bdf8', '#22d3ee',
+    '#34d399', '#a78bfa', '#f472b6', '#fb7185',
+    '#fbbf24', '#f59e0b'
+  ];
+
+  // Инициализация
+  createBackgroundElements();
+
+  // Запуск
+  startButton.addEventListener('click', startCelebration);
+  startScreen.addEventListener('click', startCelebration);
+
+  function startCelebration() {
+    startScreen.classList.add('hidden');
+
+    setTimeout(() => {
+      balloonContainer.classList.add('visible');
+      balloonContainer.style.animation = 'floatUp 2.5s cubic-bezier(0.2, 0.8, 0.2, 1) forwards';
+
+      setTimeout(() => {
+        balloonActive = true;
+        balloon.style.animation = 'subtleFloat 3s ease-in-out infinite';
+        balloonString.style.animation = 'subtleFloat 3s ease-in-out infinite';
+      }, 2500);
+    }, 300);
+  }
+
+  // Клик на шарик
+  balloon.addEventListener('click', function(e) {
+    if (balloonActive && !balloonPopped) {
+      popBalloon();
+    }
+  });
+
+  function popBalloon() {
+    if (balloonPopped) return;
+    balloonPopped = true;
+    balloonActive = false;
+
+    // Останавливаем анимацию парения
+    balloon.style.animation = 'none';
+    balloonString.style.animation = 'none';
+
+    // Анимация лопанья шарика
+    balloon.style.animation = 'balloonPop 0.5s ease-out forwards';
+    balloonString.style.animation = 'stringFall 0.5s ease-out forwards';
+
+    // Скрываем элементы шарика после анимации
+    setTimeout(() => {
+      balloon.style.display = 'none';
+      balloonString.style.display = 'none';
+      
+      // Показываем главное сообщение
+      mainMessage.classList.add('visible');
+      
+      // Ждем 3 секунды, затем скрываем главное сообщение
+      setTimeout(() => {
+        mainMessage.classList.add('fading');
+        
+        // Через 1 секунду после исчезновения начинаем показ пожеланий
+        setTimeout(() => {
+          mainMessage.classList.remove('visible');
+          startWishesSequence();
+        }, 1000);
+      }, 3000);
+      
+    }, 500);
+
+    // Создаем взрыв конфетти
+    createExplosionConfetti();
+    // Запускаем постоянный поток конфетти
+    startContinuousConfetti();
+  }
+
+  function startWishesSequence() {
+    showNextWish();
+  }
+
+  function showNextWish() {
+    // Очищаем предыдущий таймаут
+    if (wishTimeout) {
+      clearTimeout(wishTimeout);
+    }
+    
+    // Убираем предыдущее пожелание
+    if (wishes.length > 0) {
+      const previousWish = wishes[wishes.length - 1];
+      previousWish.classList.add('fading-out');
+      setTimeout(() => {
+        if (previousWish.parentNode) {
+          previousWish.parentNode.removeChild(previousWish);
+        }
+      }, 800);
+    }
+    
+    // Проверяем, не закончились ли пожелания
+    if (currentWishIndex >= wishData.length) {
+      // Если все пожелания показаны, создаем финальное сообщение
+      createFinalMessage();
+      return;
+    }
+    
+    // Создаем новое пожелание
+    const wish = wishData[currentWishIndex];
+    const wishElement = createWishElement(wish.text, wish.type, currentWishIndex);
+    
+    body.appendChild(wishElement);
+    wishes.push(wishElement);
+    
+    // Показываем с анимацией
+    setTimeout(() => {
+      wishElement.classList.add('visible');
+      
+      // Добавляем легкий эффект при появлении
+      createClickEffect(window.innerWidth / 2, window.innerHeight / 2);
+      
+      // Автоматически переключаем на следующее пожелание через 5 секунд
+      wishTimeout = setTimeout(() => {
+        currentWishIndex++;
+        showNextWish();
+      }, 5000); // 5 секунд на чтение
+      
+    }, 300);
+  }
+
+  function createWishElement(text, type, index) {
+    const wishElement = document.createElement('div');
+    wishElement.className = `wish-message wish-${type}`;
+    wishElement.textContent = text;
+    wishElement.dataset.index = index;
+    
+    // Позиционируем в зависимости от индекса
+    // Позиционируем все пожелания по центру
+const positions = [
+  { top: '50%', left: '50%', transform: 'translate(-50%, -50%)' },
+  { top: '50%', left: '50%', transform: 'translate(-50%, -50%)' },
+  { top: '50%', left: '50%', transform: 'translate(-50%, -50%)' },
+  { top: '50%', left: '50%', transform: 'translate(-50%, -50%)' },
+  { top: '50%', left: '50%', transform: 'translate(-50%, -50%)' },
+  { top: '50%', left: '50%', transform: 'translate(-50%, -50%)' },
+  { top: '50%', left: '50%', transform: 'translate(-50%, -50%)' },
+  { top: '50%', left: '50%', transform: 'translate(-50%, -50%)' },
+  { top: '50%', left: '50%', transform: 'translate(-50%, -50%)' },
+  { top: '50%', left: '50%', transform: 'translate(-50%, -50%)' }
+];
+    
+    const position = positions[index % positions.length];
+    Object.assign(wishElement.style, position);
+    
+    // Добавляем случайный цветовой акцент в зависимости от типа
+    const colors = {
+      'highlight': '#60a5fa',
+      'quote': '#34d399',
+      'poetic': '#a78bfa',
+      'elegant': '#f472b6'
+    };
+    
+    wishElement.style.setProperty('--accent-color', colors[type] || colors.highlight);
+    
+    return wishElement;
+  }
+
+  function createFinalMessage() {
+    const finalMessage = document.createElement('div');
+    finalMessage.className = 'final-message';
+    finalMessage.innerHTML = `
+      <div class="final-text">With all my heart,</div>
+      <div class="final-signature">Happy Birthday!</div>
+    `;
+    
+    body.appendChild(finalMessage);
+    
+    setTimeout(() => {
+      finalMessage.classList.add('visible');
+      
+      // Финальный эффект конфетти
+      for (let i = 0; i < 50; i++) {
+        setTimeout(() => {
+          createFinalConfetti();
+        }, i * 50);
+      }
+    }, 500);
+  }
+
+  function createFinalConfetti() {
+    const confetti = document.createElement('div');
+    confetti.className = 'confetti final-confetti';
+    
+    confetti.style.backgroundColor = confettiColors[
+      Math.floor(Math.random() * confettiColors.length)
+    ];
+    
+    // Начальная позиция внизу экрана
+    confetti.style.left = Math.random() * 100 + 'vw';
+    confetti.style.top = '100vh';
+    
+    const size = 8 + Math.random() * 12;
+    confetti.style.width = size + 'px';
+    confetti.style.height = size + 'px';
+    
+    if (Math.random() > 0.5) {
+      confetti.style.borderRadius = '50%';
+    }
+    
+    // Анимация взлета
+    const duration = 2 + Math.random() * 3;
+    const delay = Math.random();
+    const riseHeight = 50 + Math.random() * 100;
+    
+    confetti.style.animation = `
+      finalConfettiRise ${duration}s ${delay}s cubic-bezier(0.2, 0.8, 0.2, 1) forwards
+    `;
+    confetti.style.setProperty('--rise-height', `-${riseHeight}vh`);
+    
+    body.appendChild(confetti);
+    
+    setTimeout(() => {
+      if (confetti.parentNode) {
+        confetti.parentNode.removeChild(confetti);
+      }
+    }, (duration + delay) * 1000);
+  }
+
+  function createBackgroundElements() {
+    // Создаем несколько фоновых точек
+    for (let i = 0; i < 40; i++) {
+      setTimeout(() => {
+        createBackgroundDot();
+      }, i * 50);
+    }
+  }
+
+  function createBackgroundDot() {
+    const dot = document.createElement('div');
+    dot.style.position = 'fixed';
+    dot.style.width = '1px';
+    dot.style.height = '1px';
+    dot.style.backgroundColor = '#334155';
+    dot.style.left = Math.random() * 100 + 'vw';
+    dot.style.top = Math.random() * 100 + 'vh';
+    dot.style.borderRadius = '50%';
+    dot.style.opacity = '0.3';
+    dot.style.zIndex = '0';
+    body.appendChild(dot);
+  }
+
+  function createExplosionConfetti() {
+    // Взрыв конфетти при лопании шарика
+    for (let i = 0; i < 80; i++) {
+      setTimeout(() => {
+        createExplosionConfettiPiece();
+      }, i * 10);
+    }
+  }
+
+  function createExplosionConfettiPiece() {
+    const confetti = document.createElement('div');
+    confetti.className = 'confetti';
+
+    // Цвет
+    confetti.style.backgroundColor = confettiColors[
+      Math.floor(Math.random() * confettiColors.length)
+    ];
+
+    // Начальная позиция (центр шарика)
+    const balloonRect = balloon.getBoundingClientRect();
+    confetti.style.left = (balloonRect.left + balloonRect.width / 2) + 'px';
+    confetti.style.top = (balloonRect.top + balloonRect.height / 2) + 'px';
+
+    // Размер и форма
+    const size = 6 + Math.random() * 10;
+    confetti.style.width = size + 'px';
+    confetti.style.height = size + 'px';
+
+    // Форма
+    const shapes = ['circle', 'square', 'triangle'];
+    const shape = shapes[Math.floor(Math.random() * shapes.length)];
+    if (shape === 'circle') {
+      confetti.style.borderRadius = '50%';
+    } else if (shape === 'triangle') {
+      confetti.style.width = '0';
+      confetti.style.height = '0';
+      confetti.style.borderLeft = `${size/2}px solid transparent`;
+      confetti.style.borderRight = `${size/2}px solid transparent`;
+      confetti.style.borderBottom = `${size}px solid ${confetti.style.backgroundColor}`;
+      confetti.style.backgroundColor = 'transparent';
+    }
+
+    // Случайное направление взрыва
+    const angle = Math.random() * Math.PI * 2;
+    const distance = 150 + Math.random() * 200;
+    const tx = Math.cos(angle) * distance;
+    const ty = Math.sin(angle) * distance * 0.8;
+
+    confetti.style.setProperty('--tx', `${tx}px`);
+    confetti.style.setProperty('--ty', `${ty}px`);
+
+    body.appendChild(confetti);
+
+    // Анимация взрыва
+    confetti.style.animation = `confettiExplosion 2s ease-out forwards`;
+
+    // Удаляем через 2 секунды
+    setTimeout(() => {
+      if (confetti.parentNode) {
+        confetti.parentNode.removeChild(confetti);
+      }
+    }, 2000);
+  }
+
+  function startContinuousConfetti() {
+    // Запускаем интервал для постоянного потока конфетти
+    confettiInterval = setInterval(() => {
+      if (balloonPopped) {
+        for (let i = 0; i < 3; i++) {
+          setTimeout(() => {
+            createFallingConfetti();
+          }, i * 100);
+        }
+      }
+    }, 500);
+  }
+
+  function createFallingConfetti() {
+    const confetti = document.createElement('div');
+    confetti.className = 'confetti';
+
+    // Цвет
+    confetti.style.backgroundColor = confettiColors[
+      Math.floor(Math.random() * confettiColors.length)
+    ];
+
+    // Начальная позиция (случайная вверху экрана)
+    confetti.style.left = Math.random() * 100 + 'vw';
+    confetti.style.top = '-20px';
+
+    // Размер и форма
+    const size = 4 + Math.random() * 8;
+    confetti.style.width = size + 'px';
+    confetti.style.height = size + 'px';
+
+    if (Math.random() > 0.7) {
+      confetti.style.borderRadius = '50%';
+    }
+
+    // Длительность падения
+    const duration = 8 + Math.random() * 10;
+    const delay = Math.random() * 2;
+    const rotation = 180 + Math.random() * 360;
+
+    confetti.style.animation = `
+      confettiFall ${duration}s ${delay}s linear forwards
+    `;
+
+    body.appendChild(confetti);
+
+    // Удаляем после завершения анимации
+    setTimeout(() => {
+      if (confetti.parentNode) {
+        confetti.parentNode.removeChild(confetti);
+      }
+    }, (duration + delay) * 1000);
+  }
+
+  // Клик для создания легких эффектов
+  body.addEventListener('click', function(e) {
+    if (balloonPopped && e.target !== balloon) {
+      createClickEffect(e.clientX, e.clientY);
+    }
+  });
+
+  function createClickEffect(x, y) {
+    // Создаем дополнительные конфетти при клике
+    for (let i = 0; i < 12; i++) {
+      setTimeout(() => {
+        createClickConfetti(x, y);
+      }, i * 30);
+    }
+  }
+
+// Переменная для отслеживания положения мыши
+let mouseX = 0;
+let mouseY = 0;
+let mouseMoveTimeout = null;
+let lastMouseMoveTime = 0;
+
+// Отслеживаем движение мыши
+document.addEventListener('mousemove', function(e) {
+  if (!balloonPopped) return;
+  
+  mouseX = e.clientX;
+  mouseY = e.clientY;
+  
+  // Создаем конфетти при движении мыши (с троттлингом)
+  const now = Date.now();
+  if (now - lastMouseMoveTime > 50) { // Ограничиваем до 20 раз в секунду
+    lastMouseMoveTime = now;
+    createTrailConfetti(mouseX, mouseY);
+  }
+});
+
+// Функция для создания конфетти "следа" от курсора
+function createTrailConfetti(x, y) {
+  // Создаем несколько конфетти за раз
+  const count = 3;
+  
+  for (let i = 0; i < count; i++) {
+    setTimeout(() => {
+      const confetti = document.createElement('div');
+      confetti.className = 'confetti trail-confetti';
+      
+      // Цвет
+      confetti.style.backgroundColor = confettiColors[
+        Math.floor(Math.random() * confettiColors.length)
+      ];
+      
+      // Начальная позиция (курсор)
+      confetti.style.left = x + 'px';
+      confetti.style.top = y + 'px';
+      
+      // Размер и форма
+      const size = 4 + Math.random() * 8;
+      confetti.style.width = size + 'px';
+      confetti.style.height = size + 'px';
+      
+      if (Math.random() > 0.7) {
+        confetti.style.borderRadius = '50%';
+      }
+      
+      // Случайное направление разлета от курсора
+      const angle = Math.random() * Math.PI * 2;
+      const distance = 80 + Math.random() * 160;
+      const tx = Math.cos(angle) * distance;
+      const ty = Math.sin(angle) * distance;
+      
+      // Случайное время жизни
+      const duration = 1 + Math.random() * 1.5;
+      const delay = Math.random() * 0.3;
+      
+      // Уникальная анимация для каждого конфетти
+      confetti.style.setProperty('--tx', `${tx}px`);
+      confetti.style.setProperty('--ty', `${ty}px`);
+      confetti.style.animation = `trailConfetti ${duration}s ${delay}s ease-out forwards`;
+      
+      body.appendChild(confetti);
+      
+      // Удаляем через время
+      setTimeout(() => {
+        if (confetti.parentNode) {
+          confetti.parentNode.removeChild(confetti);
+        }
+      }, (duration + delay) * 1000);
+      
+    }, i * 30);
+  }
+}
+  // Очистка интервала при закрытии страницы
+  window.addEventListener('beforeunload', function() {
+    if (confettiInterval) {
+      clearInterval(confettiInterval);
+    }
+    if (wishTimeout) {
+      clearTimeout(wishTimeout);
+    }
+  });
+});
+</script>
+</body>
+</html>
